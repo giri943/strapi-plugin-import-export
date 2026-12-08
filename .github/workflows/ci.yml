@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 concurrency:
@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ['18', '20', '22']
+        # Strapi 5.65 requires Node >=22, and the dev dependencies track the latest Strapi.
+        node: ['22', '24']
 
     steps:
       - uses: actions/checkout@v4
@@ -51,20 +52,26 @@ jobs:
       matrix:
         # The lowest version the peer range claims to support, and the current one. A plugin that
         # only works against latest should say so in its peerDependencies instead.
-        strapi: ['5.0.0', 'latest']
+        # Each needs its own Node: Strapi 5.0.0 supports Node <=20, Strapi 5.65+ requires >=22.
+        include:
+          - strapi: '5.0.0'
+            node: '20'
+          - strapi: 'latest'
+            node: '22'
 
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: ${{ matrix.node }}
           cache: npm
 
       - run: npm ci
 
+      # `latest` is installed explicitly rather than taken from the lockfile, so a new Strapi
+      # release that breaks the plugin fails here before a user reports it.
       - name: Pin Strapi
-        if: matrix.strapi != 'latest'
         run: npm install --no-save @strapi/strapi@${{ matrix.strapi }}
 
       - name: Build
