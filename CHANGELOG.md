@@ -15,6 +15,42 @@ in `config/plugins.js`, the prefix of every route (`/strapi-import-export/...`),
 of every permission (`plugin::strapi-import-export.*`). Renaming the npm package therefore changes
 nothing for an existing installation.
 
+## [0.1.3] — 2026-12-08
+
+Verified against Strapi 5.65.0, the latest release. No change to the plugin's features, settings,
+routes or permissions. The peer range is still `^5.0.0`.
+
+### Fixed
+
+- Registering the plugin's permission actions is now awaited. `registerMany` in `@strapi/admin` is
+  async, and since Strapi 5.64 it validates every action before registering any. Without the
+  `await`, a rejection skipped the plugin's own error handling and surfaced as an unhandled
+  promise rejection, so the intended "Failed to register admin permission actions" message was
+  never logged.
+
+### Changed
+
+- Development and CI now run against Strapi 5.65.0 and design-system 2.5.0. `better-sqlite3` moved
+  from 11.3 to 12.11, because 11.3 has no build for Node 24 and the integration suite could not
+  open its database.
+- CI tests Node 22 and 24 instead of 18, 20 and 22. Strapi 5.65 requires Node 22 or later, and
+  Node 18 and 20 are end of life. The integration job runs Strapi 5.0.0 on Node 20 (the newest it
+  supports) and Strapi `latest` on Node 22. `latest` is now installed on every run instead of being
+  read from the lockfile, so a Strapi release that breaks the plugin fails CI.
+- The release workflow builds on Node 22.
+- The README no longer lists fixed Node versions. The plugin runs on whatever Node version your
+  Strapi version supports.
+
+### Fixed (development only)
+
+- CI ran on pushes to `main`, but the repository's branch is `master`, so pushes never ran it.
+  Only pull requests did.
+- `playground/package.json` depended on a tarball at a temp path on one machine, under the
+  package's old name. Once that file was gone, `npm install` in the playground failed for
+  everyone. The dependency is removed (the playground loads the plugin from the repository root),
+  and the playground README now installs a tarball with `--no-save` so the path is not committed
+  again.
+
 ## [0.1.2] — 2026-10-23
 
 Documentation only. The published code is identical to `0.1.0` and `0.1.1`.

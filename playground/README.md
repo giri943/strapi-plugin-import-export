@@ -44,9 +44,12 @@ root, so the playground runs the build in this working tree with no install step
 npm run build && npm pack
 
 cd playground
-npm install ../strapi-plugin-import-export-0.1.0.tgz
+npm install --no-save ../strapi-plugin-csv-import-export-<version>.tgz
 IE_USE_INSTALLED_PLUGIN=true npm run develop
 ```
+
+`--no-save` keeps the tarball out of `package.json`. A saved `file:` path is specific to one
+machine, and once the tarball is gone it breaks `npm install` for everyone else.
 
 ### Why both modes exist
 

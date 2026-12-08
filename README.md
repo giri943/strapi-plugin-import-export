@@ -47,7 +47,7 @@ every route and permission.
 | | |
 |---|---|
 | Strapi | 5.x only (`^5.0.0`) |
-| Node | 18, 20, 22 |
+| Node | Whatever your Strapi version supports (Strapi 5.65+ requires Node 22+) |
 | Databases | SQLite, PostgreSQL, MySQL / MariaDB |
 
 Strapi v4 is not supported. It [reached end of life on 30 April 2026](https://docs.strapi.io/cms/migration/v4-to-v5/introduction-and-faq)
