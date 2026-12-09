@@ -37,7 +37,8 @@ routes or permissions. The peer range is still `^5.0.0`.
   Node 18 and 20 are end of life. The integration job runs Strapi 5.0.0 on Node 20 (the newest it
   supports) and Strapi `latest` on Node 22. `latest` is now installed on every run instead of being
   read from the lockfile, so a Strapi release that breaks the plugin fails CI.
-- The release workflow builds on Node 22.
+- The release workflow no longer publishes to npm; releases are published by hand. Pushing a
+  `v*` tag still verifies the tag against `package.json` and runs the full suite, on Node 22.
 - The README no longer lists fixed Node versions. The plugin runs on whatever Node version your
   Strapi version supports.
 

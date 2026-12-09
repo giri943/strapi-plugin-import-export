@@ -105,8 +105,8 @@ supported.
 2. `npm version patch` (or `minor` / `major`), which commits and tags.
 3. `npm run check:all`.
 4. `npm publish --access public`. `prepublishOnly` rebuilds the bundles.
+5. `git push --follow-tags`.
 
-`--provenance` only works from a public repository, so the release workflow adds it conditionally.
-Pushing a `v*` tag runs the workflow, which publishes if `NPM_TOKEN` is set as a repository secret.
-Do not both publish by hand and push the tag, or the workflow fails on a version that already
-exists.
+Publishing is always done by hand; CI never publishes. Pushing a `v*` tag runs the release check
+workflow, which confirms the tag matches `package.json` and runs `npm run check:all` at that
+commit.

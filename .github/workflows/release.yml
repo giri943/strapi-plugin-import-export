@@ -1,17 +1,17 @@
-name: Release
+name: Release check
+
+# Publishing to npm is done by hand (see "Releasing" in CONTRIBUTING.md). Pushing a `v*` tag runs
+# this workflow to confirm the tag matches package.json and the full suite passes at that commit.
 
 on:
   push:
     tags: ['v*']
 
 jobs:
-  publish:
+  check:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      # Required for npm provenance, which records in the registry that this tarball was built
-      # by this workflow from this commit.
-      id-token: write
 
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,6 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          registry-url: https://registry.npmjs.org
 
       - run: npm ci
 
@@ -35,16 +34,3 @@ jobs:
 
       - name: Full check
         run: npm run check:all
-
-      # npm only issues a provenance attestation for a package built from a public repository,
-      # because the attestation itself is public. Asking for it from a private repository fails
-      # the publish outright, so the flag is added only when it can be honoured.
-      - name: Publish
-        run: |
-          if [ "${{ github.event.repository.visibility }}" = "public" ]; then
-            npm publish --access public --provenance
-          else
-            npm publish --access public
-          fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
